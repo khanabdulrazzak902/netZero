@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard | Corporate Net Zero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .leaderboard-table-wrap {
+      overflow-x: auto;
+      background: color-mix(in srgb, var(--bg-card) 90%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 2rem;
+    }
+    
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+    
+    .leaderboard-table th,
+    .leaderboard-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .leaderboard-table th {
+      color: var(--accent);
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.1);
+    }
+    
+    .rank-cell {
+      font-weight: 700;
+      font-size: 1.2rem;
+      width: 80px;
+      text-align: center !important;
+    }
+    
+    .medal {
+      font-size: 1.6rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+  </style>
+</head>
+<body class="contact-page">
+  <header class="site-header">
+    <nav class="navbar container">
+      <a href="home.html#home" class="logo">NetZero<span>Corp</span></a>
+
+      
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="tag">Top Performers</p>
+        <h1>Public Leaderboard</h1>
+        <p class="page-subtitle">Celebrating the companies that are leading the way toward a sustainable future through massive net zero commitments.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="summary-grid" id="leaderboard-summary">
+          <article class="feature-card impact-card">
+            <strong class="impact-number" id="stat-companies">0</strong>
+            <span>Total Companies</span>
+          </article>
+          <article class="feature-card impact-card">
+            <strong class="impact-number" id="stat-trees">0</strong>
+            <span>Trees Pledged</span>
+          </article>
+          <article class="feature-card impact-card">
+            <strong class="impact-number" id="stat-co2">0</strong>
+            <span>Est. CO2 Offset (tons)</span>
+          </article>
+        </div>
+
+        <div class="leaderboard-table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th class="rank-cell">Rank</th>
+                <th>Company</th>
+                <th>Industry</th>
+                <th>Pledge Type</th>
+                <th>Pledge Value</th>
+                <th>Date Joined</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <tr><td colspan="6" style="text-align: center;">Loading leaderboard data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 NetZeroCorp. Built for learning full-stack web development.</p>
+    </div>
+  </footer>
+
+  <script src="navbar.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const apiBase = window.location.port !== "3000" ? "http://localhost:3000" : "";
+      
+      // Fetch Stats
+      try {
+        const statsRes = await fetch(`${apiBase}/api/stats`);
+        if (statsRes.ok) {
+          const stats = await statsRes.json();
+          document.getElementById("stat-companies").textContent = stats.total_companies || 0;
+          document.getElementById("stat-trees").textContent = stats.total_trees_pledged || 0;
+          document.getElementById("stat-co2").textContent = stats.total_co2_saved_estimate || 0;
+        }
+      } catch (err) {
+        console.error("Failed to fetch stats", err);
+      }
+
+      // Fetch Top Companies
+      try {
+        const compRes = await fetch(`${apiBase}/api/companies`);
+        if (compRes.ok) {
+          const companies = await compRes.json();
+          const tbody = document.getElementById("leaderboard-body");
+          
+          if (!companies.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No companies have registered yet.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = companies.map((company, index) => {
+            const rank = index + 1;
+            let rankDisplay = rank;
+            if (rank === 1) rankDisplay = '<span class="medal" title="1st Place">🥇</span>';
+            else if (rank === 2) rankDisplay = '<span class="medal" title="2nd Place">🥈</span>';
+            else if (rank === 3) rankDisplay = '<span class="medal" title="3rd Place">🥉</span>';
+
+            const date = new Date(company.date).toLocaleDateString();
+
+            return `
+              <tr>
+                <td class="rank-cell">${rankDisplay}</td>
+                <td style="font-weight: 600;">${company.name}</td>
+                <td>${company.industry}</td>
+                <td><span class="tag" style="margin: 0; padding: 0.2rem 0.5rem; font-size: 0.75rem;">${company.pledge}</span></td>
+                <td style="font-weight: 600; color: var(--accent);">${company.pledge_value}</td>
+                <td style="color: var(--text-secondary); font-size: 0.9rem;">${date}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      } catch (err) {
+        console.error("Failed to fetch companies", err);
+        document.getElementById("leaderboard-body").innerHTML = '<tr><td colspan="6" style="text-align: center; color: red;">Failed to load leaderboard.</td></tr>';
+      }
+    });
+  </script>
+</body>
+</html>

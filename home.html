@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corporate Net Zero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <nav class="navbar container">
+      <a href="home.html#home" class="logo">NetZero<span>Corp</span></a>
+
+      
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. HERO (NET0-STYLE SCROLL ANIMATION) -->
+    <div class="hero-wrapper">
+      <div class="hero-sticky">
+        <div class="hero-bg-image"></div>
+        <div class="hero-overlay-content">
+          <h1 class="hero-title">Net Zero <span>Intelligence</span> Dashboard</h1>
+          <p class="hero-sub">Understand your emissions. Act with precision.</p>
+          <div class="hero-cta-wrapper">
+            <button class="btn-premium hero-btn cta-btn"
+              onclick="(localStorage.getItem('netzero-session') || sessionStorage.getItem('netzero-session')) ? document.getElementById('about').scrollIntoView({behavior: 'smooth'}) : window.location.href = 'index.html'">Explore
+              Platform</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. INTRO -->
+    <section id="about" class="hp-section hp-intro relative-section fade-in-section next-section">
+      <div class="glow-blob blob-1"></div>
+      <div class="container text-center">
+        <h2 class="premium-heading">Enterprise <span class="accent-highlight">Sustainability</span>, Simplified.</h2>
+        <p class="premium-subtext mx-auto">
+          Climate change is no longer just an environmental issue—it's a core business challenge.
+          Forward-thinking companies use our platform to reduce risk, attract capital, and stay ahead of global
+          regulations.
+        </p>
+      </div>
+    </section>
+
+    <!-- DIVIDER -->
+    <div class="section-divider container"></div>
+
+    <!-- 3. STATS -->
+    <section class="hp-section hp-stats bg-light-gray relative-section fade-in-section">
+      <div class="glow-blob blob-2"></div>
+      <div class="container">
+        <div class="stats-overview">
+          <div class="stat-block">
+            <h2 class="kpi-number" data-value="128">0</h2>
+            <span class="stat-label">Global Partners</span>
+            <div class="stat-subtext trend-pos">↑ +12 this quarter</div>
+            <svg class="mini-trend-graph" viewBox="0 0 100 30" preserveAspectRatio="none">
+              <path d="M0,25 C20,20 40,28 60,15 S80,10 100,5" fill="none" stroke="#7BB899" stroke-width="2"
+                class="trend-line" />
+            </svg>
+            <div class="kpi-date-label">Last 30 days</div>
+          </div>
+          <div class="stat-block stat-block-center">
+            <h2 class="kpi-number" data-value="24580">0</h2>
+            <span class="stat-label">Trees Planted</span>
+            <div class="stat-subtext trend-pos">↑ +3.2% this month</div>
+            <svg class="mini-trend-graph" viewBox="0 0 100 30" preserveAspectRatio="none">
+              <path d="M0,28 C20,25 30,15 50,20 S70,5 100,2" fill="none" stroke="#7BB899" stroke-width="2"
+                class="trend-line" />
+            </svg>
+            <div class="kpi-date-label">Last 30 days</div>
+          </div>
+          <div class="stat-block">
+            <h2 class="kpi-number" data-value="1245.75">0</h2>
+            <span class="stat-label">CO₂ Mitigated</span>
+            <div class="stat-subtext trend-neg">↓ -8% vs last year</div>
+            <svg class="mini-trend-graph" viewBox="0 0 100 30" preserveAspectRatio="none">
+              <path d="M0,5 C20,10 40,5 60,20 S80,25 100,28" fill="none" stroke="#D97373" stroke-width="2"
+                class="trend-line" />
+            </svg>
+            <div class="kpi-date-label">Last 30 days</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIVIDER -->
+    <div class="section-divider container"></div>
+
+    <!-- 4. FEATURE CARDS -->
+    <section id="benefits" class="hp-section hp-features relative-section fade-in-section">
+      <div class="glow-blob blob-3"></div>
+      <div class="container">
+        <div class="features-section-header text-center reveal">
+          <div class="premium-badge">Enterprise Ready</div>
+          <h2 class="premium-heading">Built for <span class="accent-highlight">scale</span>.</h2>
+          <p class="premium-subtext mx-auto">Everything you need to manage your corporate climate journey. Designed for
+            structured data tracking, guided reporting, and transparent impact metrics.</p>
+        </div>
+        <div class="scale-cards">
+          <div class="scale-card reveal">
+            <div class="icon">⚡</div>
+            <h3>AI-Driven Efficiency</h3>
+            <p>Automate emissions tracking and uncover reduction opportunities instantly.</p>
+          </div>
+          <div class="scale-card reveal">
+            <div class="icon">📊</div>
+            <h3>Net Zero Calculator</h3>
+            <p>Model your carbon footprint and simulate reduction pathways in real time.</p>
+          </div>
+          <div class="scale-card reveal">
+            <div class="icon">📈</div>
+            <h3>Investor-Ready Insights</h3>
+            <p>Generate ESG reports and showcase measurable climate impact with clarity.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIVIDER -->
+    <div class="section-divider container"></div>
+
+    <!-- 5. MARKET INSIGHTS (COMPACT) -->
+    <section class="hp-section hp-insights bg-light-gray fade-in-section">
+      <div class="container text-center">
+        <h2 class="premium-heading reveal" style="font-size: 2rem; margin-bottom: 1.2rem;">Market Insights</h2>
+        <div class="insight-box reveal">
+          <span class="insight-tag">&#9679; LIVE INSIGHT</span>
+          <p id="insight-text">Buildings account for 40% of global energy consumption.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CTA -->
+    <section id="action" class="hp-section hp-cta text-center fade-in-section reveal">
+      <div class="container">
+        <h2 class="premium-heading">Ready to transform your business?</h2>
+        <p class="premium-subtext mx-auto">Join thousands of companies building the net-zero economy.</p>
+        <button class="btn-premium hp-cta-btn" id="learn-more-btn">Start your journey</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 NetZeroCorp. Built for learning full-stack web development.</p>
+    </div>
+  </footer>
+
+  <!-- Modal HTML -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-content">
+      <span class="modal-close" id="modal-close">&times;</span>
+      <h2 id="modal-title">Title</h2>
+      <p id="modal-text">Content</p>
+    </div>
+  </div>
+
+  <script src="navbar.js"></script>
+  <script src="script.js"></script>
+  <script>
+    /* --- Scroll Reveal (IntersectionObserver) --- */
+    const elements = document.querySelectorAll('.reveal');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.18 });
+
+    elements.forEach(el => {
+      observer.observe(el);
+    });
+
+    /* --- Stagger Card Animations --- */
+    document.querySelectorAll('.scale-card').forEach((card, i) => {
+      card.style.transitionDelay = `${i * 0.12}s`;
+    });
+
+    /* --- Card Parallax + Click Glow --- */
+    const cards = document.querySelectorAll('.scale-card');
+
+    cards.forEach(card => {
+      /* Parallax on mousemove */
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const moveX = (x - rect.width / 2) / 25;
+        const moveY = (y - rect.height / 2) / 25;
+
+        card.style.transform = `rotateX(${-moveY}deg) rotateY(${moveX}deg)`;
+      });
+
+      /* Reset on mouseleave */
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = `rotateX(0) rotateY(0)`;
+      });
+
+      /* Gold glow on click and open Modal */
+      card.addEventListener('click', () => {
+        cards.forEach(c => c.classList.remove('active-card'));
+        card.classList.add('active-card');
+      });
+    });
+
+    /* --- Modal Logic --- */
+    const modalContent = [
+      {
+        title: "AI-Driven Efficiency",
+        text: "Automate emissions tracking and uncover reduction opportunities instantly."
+      },
+      {
+        title: "Net Zero Calculator",
+        text: "Model your carbon footprint and simulate reduction pathways in real time."
+      },
+      {
+        title: "Investor-Ready Insights",
+        text: "Generate ESG reports and showcase measurable climate impact."
+      }
+    ];
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalText = document.getElementById("modal-text");
+    const modalClose = document.getElementById("modal-close");
+
+    cards.forEach((card, i) => {
+      card.addEventListener("click", () => {
+        console.log("Card clicked!", i, modalContent[i].title);
+        modalTitle.innerText = modalContent[i].title;
+        modalText.innerText = modalContent[i].text;
+        
+        card.style.transform = "scale(0.95)";
+        setTimeout(() => {
+          card.style.transform = "";
+          modal.classList.add("active");
+          console.log("Modal active class added. Modal classes:", modal.className);
+        }, 120);
+      });
+    });
+
+    modalClose.onclick = () => {
+      modal.classList.remove("active");
+    };
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        modal.classList.remove("active");
+      }
+    });
+
+    /* --- Auto-rotating Market Insights --- */
+    const insights = [
+      "Buildings account for 40% of global energy consumption",
+      "1 hectare of forest absorbs 2.5 tons of CO₂ annually",
+      "Renewables now generate over 30% of global electricity",
+      "Scope 3 emissions often exceed 70% of total footprint"
+    ];
+
+    let index = 0;
+    const text = document.getElementById("insight-text");
+
+    setInterval(() => {
+      text.style.opacity = 0;
+
+      setTimeout(() => {
+        index = (index + 1) % insights.length;
+        text.innerText = insights[index];
+        text.style.opacity = 1;
+      }, 250);
+
+    }, 3200);
+
+    /* --- Net0-Style Hero Scroll Animation --- */
+    const heroWrapper = document.querySelector('.hero-wrapper');
+    const heroBg = document.querySelector('.hero-bg-image');
+    const heroContent = document.querySelector('.hero-overlay-content');
+    const heroTitle = document.querySelector('.hero-title');
+    const heroSub = document.querySelector('.hero-sub');
+    const heroBtn = document.querySelector('.hero-btn');
+
+    if (heroWrapper && heroBg && heroContent) {
+      window.addEventListener('scroll', () => {
+        const rect = heroWrapper.getBoundingClientRect();
+        const progress = Math.min(Math.max(-rect.top / window.innerHeight, 0), 1);
+
+        // Dynamic Text Glow (Luminosity) on scroll
+        // Increases from 0px to 20px of soft white glow
+        const glowAmount = progress * 20;
+        heroContent.style.setProperty('--text-glow', `${glowAmount}px`);
+        
+        // Brightness boost for the text itself
+        const brightnessBoost = 1 + (progress * 0.4);
+        heroContent.style.setProperty('--hero-brightness', brightnessBoost);
+
+        // Staggered Reveal Triggers
+        if (progress > 0.12) heroTitle.classList.add('show');
+        if (progress > 0.18) heroSub.classList.add('show');
+        if (progress > 0.25) heroBtn.classList.add('show');
+
+        // background animation (Refined scale for premium feel)
+        heroBg.style.transform = `scale(${1 + progress * 0.18})`;
+
+        heroBg.style.filter = `
+          brightness(${0.9 + progress * 0.2})
+          contrast(${1 + progress * 0.1})
+        `;
+
+        // text fade control (Smooth disappearance as user scrolls through pinned area)
+        if (progress < 0.8) {
+          if (heroTitle.classList.contains('show')) {
+            heroContent.style.opacity = 1 - (progress * 0.5);
+            heroContent.style.transform = `translateY(${progress * 40}px)`;
+          }
+        } else {
+          heroContent.style.opacity = 0;
+        }
+      });
+
+      // Cursor light effect
+      heroWrapper.addEventListener('mousemove', (e) => {
+        const rect = heroWrapper.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        heroWrapper.style.background = `
+          radial-gradient(circle at ${x}px ${y}px, rgba(212,175,55,0.08), transparent 40%)
+        `;
+      });
+    }
+  </script>
+  <script src="navbar.js"></script>
+</body>
+
+
+</html>

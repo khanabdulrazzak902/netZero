@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | Corporate Net Zero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Premium Onboarding CSS */
+    .register-hero {
+      text-align: center;
+      padding: 140px 20px 60px;
+    }
+    .register-hero .tag {
+      background: rgba(212,175,55,0.1);
+      color: #d4af37;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      border: 1px solid rgba(212,175,55,0.2);
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+    .register-hero h1 {
+      font-size: 58px;
+      line-height: 1.05;
+      max-width: 700px;
+      margin: auto;
+    }
+    .gold {
+      color: #d4af37;
+    }
+    .register-hero p {
+      max-width: 600px;
+      margin: 20px auto 0;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.7;
+    }
+
+    .register-card {
+      max-width: 700px;
+      margin: 0 auto 60px;
+      padding: 40px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0 40px rgba(212,175,55,0.08);
+    }
+
+    .register-card input,
+    .register-card select,
+    .register-card textarea {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: white;
+      outline: none;
+      transition: 0.25s;
+      font-size: 15px;
+    }
+
+    .register-card input:focus,
+    .register-card select:focus,
+    .register-card textarea:focus {
+      border-color: rgba(212,175,55,0.6);
+      box-shadow: 0 0 20px rgba(212,175,55,0.15);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .register-card label {
+      display: block;
+      color: rgba(255,255,255,0.9);
+      font-size: 14px;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .steps span {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    .steps .active {
+      color: #d4af37;
+    }
+
+    .register-btn {
+      width: 100%;
+      padding: 16px;
+      margin-top: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d4af37, #f5d76e);
+      color: black;
+      font-weight: 600;
+      font-size: 16px;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .register-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(212,175,55,0.25);
+    }
+    .register-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    @media (max-width: 768px) {
+      .register-hero h1 {
+        font-size: 42px;
+      }
+      .register-card {
+        padding: 24px;
+      }
+      .steps {
+        gap: 12px;
+      }
+      .steps span {
+        font-size: 11px;
+      }
+    }
+    /* Goals Styles */
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 30px;
+    }
+    .goal-card {
+      padding: 20px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .goal-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(212,175,55,0.5);
+    }
+    .goal-card.active {
+      border-color: #d4af37;
+      box-shadow: 0 0 20px rgba(212,175,55,0.15);
+    }
+    .goal-card h4 {
+      color: white;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+    .goal-card p {
+      color: rgba(255,255,255,0.6);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    /* Verification Styles */
+    .verify-box {
+      margin-top: 30px;
+    }
+    .verify-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      color: white;
+      font-weight: 500;
+    }
+    .status.success {
+      color: #00ff9d;
+    }
+    .status.pending {
+      color: #ffcc00;
+    }
+    .status.review {
+      color: #d4af37;
+    }
+
+    .steps span {
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .steps span:hover {
+      color: rgba(255,255,255,0.8);
+    }
+    .steps .active:hover {
+      color: #d4af37;
+    }
+    /* Select Dropdown Styles */
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(212,175,55,0.35);
+      color: white;
+      font-size: 15px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      transition: 0.25s;
+    }
+    select:focus {
+      border-color: #d4af37;
+      box-shadow: 0 0 20px rgba(212,175,55,0.15);
+    }
+    select option {
+      background: #111214;
+      color: white;
+    }
+    .select-wrapper {
+      position: relative;
+    }
+    .select-wrapper::after {
+      content: "⌄";
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #d4af37;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="register-page">
+  <header class="site-header">
+    <nav class="navbar container">
+      <a href="home.html#home" class="logo">NetZero<span>Corp</span></a>
+
+      
+    </nav>
+  </header>
+
+  <main>
+    <section class="register-hero">
+      <span class="tag">ENTERPRISE ONBOARDING</span>
+      <h1>
+        Start your
+        <span class="gold">net zero journey</span>
+      </h1>
+      <p>
+        Register your organization to access carbon intelligence,
+        compliance automation, and AI-driven reduction strategies.
+      </p>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+      <div class="container">
+        <div class="register-card">
+          <div class="steps">
+            <span class="active">Organization</span>
+            <span>Goals</span>
+            <span>Verification</span>
+          </div>
+
+          <form class="contact-form" id="register-form" style="background: transparent; border: none; padding: 0; box-shadow: none; margin-top: 0;" novalidate>
+            <div class="form-row">
+              <label for="company-name">Company Name</label>
+              <input id="company-name" name="name" type="text" placeholder="Enter company name">
+              <p class="field-error" id="company-name-error"></p>
+            </div>
+            <div class="form-row">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="you@example.com">
+              <p class="field-error" id="email-error"></p>
+            </div>
+            <div class="form-row">
+              <label for="industry">Industry</label>
+              <input id="industry" name="industry" type="text" list="industries" placeholder="Select or type industry">
+              <datalist id="industries">
+                <option value="Manufacturing"></option>
+                <option value="Technology"></option>
+                <option value="Transport"></option>
+                <option value="Retail"></option>
+                <option value="Construction"></option>
+                <option value="Agriculture"></option>
+                <option value="Other"></option>
+              </datalist>
+              <p class="field-error" id="industry-error"></p>
+            </div>
+            <div class="form-row">
+              <label for="pledge">Choose Your Pledge</label>
+              <div class="select-wrapper">
+                <select id="pledge" name="pledge">
+                  <option value="">Select pledge</option>
+                  <option value="Plant Trees">Plant Trees</option>
+                  <option value="Reduce Waste">Reduce Waste</option>
+                  <option value="Switch to Renewables">Switch to Renewables</option>
+                  <option value="Cut Transport Emissions">Cut Transport Emissions</option>
+                </select>
+              </div>
+              <p class="field-error" id="pledge-error"></p>
+            </div>
+            <div class="form-row">
+              <label for="pledge-value">We pledge to __ (number) units by 2026</label>
+              <input id="pledge-value" name="pledge_value" type="number" min="1" placeholder="e.g. 100">
+              <p class="field-error" id="pledge-value-error"></p>
+            </div>
+            <button class="register-btn" id="register-submit-btn" type="submit" disabled>Submit Pledge</button>
+          </form>
+
+          <div class="contact-success-message" id="contact-success-message" hidden>
+            Welcome to the NetZero movement! Your pledge has been recorded.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 NetZeroCorp. Built for learning full-stack web development.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Read URL params and auto-fill pledge field
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("pledge")) {
+        const pledgeSelect = document.getElementById("pledge");
+        const val = params.get("pledge");
+        Array.from(pledgeSelect.options).forEach(opt => {
+          if (opt.value.toLowerCase().includes(val.toLowerCase())) {
+            pledgeSelect.value = opt.value;
+          }
+        });
+      }
+      if (params.has("value")) {
+        const pledgeValue = document.getElementById("pledge-value");
+        if(pledgeValue) pledgeValue.value = params.get("value");
+      }
+    });
+
+    const form = document.getElementById("register-form");
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const payload = {
+          name: document.getElementById("company-name").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          industry: document.getElementById("industry").value,
+          pledge: document.getElementById("pledge").value,
+          pledge_value: Number(document.getElementById("pledge-value").value)
+        };
+
+        const errorEl = document.getElementById("pledge-value-error");
+        
+        try {
+          const apiBase = window.location.port !== "3000" ? "http://localhost:3000" : "";
+          const res = await fetch(`${apiBase}/api/contact`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Submission failed.");
+          
+          form.reset();
+          form.hidden = true;
+          const successEl = document.getElementById("contact-success-message");
+          successEl.textContent = data.message || "Welcome to the NetZero movement! Your pledge has been recorded.";
+          successEl.hidden = false;
+        } catch (err) {
+          if (errorEl) errorEl.textContent = err.message;
+        }
+      }, true); // use capture to run before script.js
+    }
+  </script>
+  <script src="navbar.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Multi-step onboarding logic
+    document.addEventListener("DOMContentLoaded", () => {
+      const steps = document.querySelectorAll('.steps span');
+      const panels = document.querySelectorAll('.step-panel');
+
+      steps.forEach((step, index) => {
+        step.addEventListener('click', () => {
+          steps.forEach(s => s.classList.remove('active'));
+          step.classList.add('active');
+
+          panels.forEach(p => p.style.display = 'none');
+          if (panels[index]) {
+            panels[index].style.display = 'block';
+          }
+        });
+      });
+
+      // Goal selection interaction
+      document.querySelectorAll('.goal-card').forEach(card => {
+        card.addEventListener('click', () => {
+          card.classList.toggle('active');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

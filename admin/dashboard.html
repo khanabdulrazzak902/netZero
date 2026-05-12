@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | NetZeroCorp</title>
+  <meta name="description" content="NetZeroCorp admin dashboard — manage registered companies, pledges, and analytics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    if (!localStorage.getItem("netzero-session") && !sessionStorage.getItem("netzero-session")) {
+      window.location.href = "../index.html";
+    }
+  </script>
+  <style>
+    /* ── Modal overlay ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 900;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: #0a2e1f;
+      border: 1px solid rgba(0, 200, 150, 0.35);
+      border-radius: 16px;
+      padding: 1.8rem 2rem;
+      width: min(520px, 92vw);
+      display: grid;
+      gap: 1rem;
+      animation: modalIn 0.22s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-box h2 { margin-bottom: 0; font-size: 1.25rem; }
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.4rem;
+    }
+    .btn-cancel {
+      margin-top: 0;
+      display: inline-block;
+      border: 1px solid rgba(0,200,150,0.3);
+      border-radius: 10px;
+      background: transparent;
+      color: #ffffff;
+      font: 600 1rem/1 "Poppins", sans-serif;
+      padding: 0.85rem 1.2rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .btn-cancel:hover { background: rgba(255,255,255,0.06); }
+
+    /* ── Table action buttons ── */
+    .btn-edit {
+      border: 1px solid rgba(0, 200, 150, 0.5);
+      color: #a8ff3e;
+      background: transparent;
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.2s;
+    }
+    .btn-edit:hover { background: rgba(0, 200, 150, 0.12); }
+
+    .btn-delete {
+      border: 1px solid #e88989;
+      color: #fdd6d6;
+      background: transparent;
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.2s;
+    }
+    .btn-delete:hover { background: rgba(239, 68, 68, 0.12); }
+
+    .action-cell { display: flex; gap: 0.4rem; }
+
+    /* ── Toast notification ── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #0a2e1f;
+      border: 1px solid rgba(0,200,150,0.45);
+      border-radius: 10px;
+      padding: 0.8rem 1.2rem;
+      color: #cffff0;
+      font-weight: 600;
+      font-size: 0.9rem;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: #e88989; color: #fdd6d6; }
+
+    /* ── Summary card accent ── */
+    .admin-card { position: relative; overflow: hidden; }
+    .admin-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #00c896, #a8ff3e);
+      border-radius: 12px 12px 0 0;
+    }
+
+    /* ── Login card polish ── */
+    .admin-login { box-shadow: 0 20px 60px rgba(0,200,150,0.08); }
+    .admin-login h2 { text-align: center; color: #00c896; }
+
+    /* ── Chart dark text override ── */
+    .admin-chart-card canvas { max-height: 280px; }
+
+    /* ── Table row hover ── */
+    .admin-table tbody tr { transition: background 0.15s; }
+    .admin-table tbody tr:hover { background: rgba(0,200,150,0.05); }
+
+    /* ── Loading spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(0,200,150,0.3);
+      border-top-color: #00c896;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Admin header ── */
+    .admin-header-row { margin-bottom: 0.5rem; }
+    .admin-page-title {
+      font-size: clamp(1.3rem,3vw,1.8rem);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .admin-page-title span { color: #00c896; }
+  </style>
+</head>
+<body class="admin-page">
+
+  <!-- ── Edit Modal ── -->
+  <div class="modal-overlay" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h2 id="modal-title">Edit Company</h2>
+      <input type="hidden" id="edit-company-id">
+      <div class="form-row">
+        <label for="edit-name">Company Name</label>
+        <input id="edit-name" type="text" placeholder="Company name">
+      </div>
+      <div class="form-row">
+        <label for="edit-email">Email</label>
+        <input id="edit-email" type="email" placeholder="contact@company.com">
+      </div>
+      <div class="form-row">
+        <label for="edit-industry">Industry</label>
+        <input id="edit-industry" type="text" placeholder="e.g. Manufacturing">
+      </div>
+      <div class="form-row">
+        <label for="edit-pledge">Pledge Category</label>
+        <input id="edit-pledge" type="text" placeholder="e.g. Plant Trees">
+      </div>
+      <div class="form-row">
+        <label for="edit-pledge-value">Pledge Units</label>
+        <input id="edit-pledge-value" type="number" min="0" placeholder="0">
+      </div>
+      <p class="field-error" id="edit-error"></p>
+      <div class="modal-actions">
+        <button class="btn-primary" id="edit-save-btn" type="button">Save Changes</button>
+        <button class="btn-cancel" id="edit-cancel-btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast ── -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <main class="admin-shell">
+    <div class="admin-header-row">
+      <h1 class="admin-page-title">NetZero<span>Corp</span> Admin</h1>
+      <button class="btn-primary admin-hidden" id="admin-logout-btn" type="button">⏻ Logout</button>
+    </div>
+
+    <!-- ── Login Section ── -->
+    <section id="admin-login-section" class="admin-login" aria-label="Admin Login">
+      <h2>🔐 Admin Login</h2>
+      <div class="form-row">
+        <label for="admin-user">Username</label>
+        <input id="admin-user" type="text" placeholder="admin" autocomplete="username">
+      </div>
+      <div class="form-row">
+        <label for="admin-pass">Password</label>
+        <input id="admin-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn-primary" id="admin-login-btn" type="button" disabled>Login</button>
+      <button class="btn-primary admin-secondary-btn" id="admin-forgot-btn" type="button">Forgot Password?</button>
+      <button class="btn-primary admin-secondary-btn" id="admin-reset-btn" type="button">Reset to Default Password</button>
+      <p class="field-error" id="admin-login-error"></p>
+      <p class="admin-help-text" id="admin-help-text"></p>
+    </section>
+
+    <!-- ── Dashboard Section ── -->
+    <section id="admin-dashboard-section" class="admin-dashboard admin-hidden" aria-label="Dashboard">
+
+      <!-- Summary cards -->
+      <div class="admin-summary">
+        <article class="admin-card">
+          <span>Total Companies</span>
+          <strong id="summary-total-companies">—</strong>
+        </article>
+        <article class="admin-card">
+          <span>Most Popular Pledge</span>
+          <strong id="summary-popular-pledge">—</strong>
+        </article>
+        <article class="admin-card">
+          <span>Latest Registration</span>
+          <strong id="summary-latest-registration">—</strong>
+        </article>
+      </div>
+
+      <!-- Chart -->
+      <article class="admin-chart-card">
+        <h2>Pledges by Category</h2>
+        <canvas id="pledge-chart" height="120" aria-label="Bar chart of pledge units by category"></canvas>
+      </article>
+
+      <!-- Table -->
+      <div class="admin-table-wrap">
+        <table class="admin-table" aria-label="Registered companies">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Company</th>
+              <th>Email</th>
+              <th>Industry</th>
+              <th>Pledge</th>
+              <th>Units</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="companies-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ── DOM refs ── */
+    const loginSection      = document.getElementById("admin-login-section");
+    const dashboardSection  = document.getElementById("admin-dashboard-section");
+    const loginButton       = document.getElementById("admin-login-btn");
+    const forgotButton      = document.getElementById("admin-forgot-btn");
+    const resetButton       = document.getElementById("admin-reset-btn");
+    const logoutButton      = document.getElementById("admin-logout-btn");
+    const loginError        = document.getElementById("admin-login-error");
+    const helpText          = document.getElementById("admin-help-text");
+    const tableBody         = document.getElementById("companies-table-body");
+    const totalCompaniesEl  = document.getElementById("summary-total-companies");
+    const popularPledgeEl   = document.getElementById("summary-popular-pledge");
+    const latestRegEl       = document.getElementById("summary-latest-registration");
+    const chartCanvas       = document.getElementById("pledge-chart");
+    const adminUserInput    = document.getElementById("admin-user");
+    const adminPassInput    = document.getElementById("admin-pass");
+
+    /* Edit modal */
+    const editModal         = document.getElementById("edit-modal");
+    const editIdInput       = document.getElementById("edit-company-id");
+    const editNameInput     = document.getElementById("edit-name");
+    const editEmailInput    = document.getElementById("edit-email");
+    const editIndustryInput = document.getElementById("edit-industry");
+    const editPledgeInput   = document.getElementById("edit-pledge");
+    const editValueInput    = document.getElementById("edit-pledge-value");
+    const editError         = document.getElementById("edit-error");
+    const editSaveBtn       = document.getElementById("edit-save-btn");
+    const editCancelBtn     = document.getElementById("edit-cancel-btn");
+
+    /* Toast */
+    const toastEl = document.getElementById("toast");
+
+    /* Constants */
+    const ADMIN_PASSWORD_KEY = "netzero-admin-password";
+    const ADMIN_SESSION_KEY  = "netzero-admin-authenticated";
+
+    let pledgeChart  = null;
+    let adminPassword = localStorage.getItem(ADMIN_PASSWORD_KEY) || "netzero123";
+
+    /* ── Toast helper ── */
+    let toastTimer;
+    function showToast(msg, isError = false) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = msg;
+      toastEl.className   = "toast" + (isError ? " error" : "");
+      requestAnimationFrame(() => toastEl.classList.add("show"));
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    /* ── Login button enable ── */
+    function updateLoginBtn() {
+      loginButton.disabled =
+        !adminUserInput.value.trim() || !adminPassInput.value.trim();
+    }
+
+    /* ── Show / hide views ── */
+    function showLogin(message = "") {
+      dashboardSection.classList.add("admin-hidden");
+      loginSection.classList.remove("admin-hidden");
+      logoutButton.classList.add("admin-hidden");
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      adminUserInput.value = "";
+      adminPassInput.value = "";
+      updateLoginBtn();
+      if (message) { helpText.textContent = message; }
+    }
+
+    async function showDashboard() {
+      loginSection.classList.add("admin-hidden");
+      dashboardSection.classList.remove("admin-hidden");
+      logoutButton.classList.remove("admin-hidden");
+      sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+      await refreshDashboard();
+    }
+
+    /* ── Fetch all companies (admin endpoint returns all, ordered by id desc) ── */
+    async function fetchCompanies() {
+      const res = await fetch("/api/companies/all");
+      if (!res.ok) throw new Error("Failed to fetch companies (status " + res.status + ")");
+      return res.json();
+    }
+
+    /* ── Summary cards ── */
+    function renderSummary(companies) {
+      totalCompaniesEl.textContent = companies.length;
+      if (!companies.length) {
+        popularPledgeEl.textContent = "—";
+        latestRegEl.textContent     = "—";
+        return;
+      }
+      const pledgeCounts = {};
+      companies.forEach(c => {
+        pledgeCounts[c.pledge] = (pledgeCounts[c.pledge] || 0) + 1;
+      });
+      const top = Object.entries(pledgeCounts).sort((a, b) => b[1] - a[1])[0];
+      popularPledgeEl.textContent = top ? top[0] : "—";
+      latestRegEl.textContent     = companies[0].name;
+    }
+
+    /* ── Table ── */
+    function renderTable(companies) {
+      if (!companies.length) {
+        tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-secondary);padding:2rem">No registrations yet.</td></tr>';
+        return;
+      }
+      tableBody.innerHTML = companies.map(c => `
+        <tr>
+          <td>${c.id}</td>
+          <td>${escHtml(c.name)}</td>
+          <td>${escHtml(c.email)}</td>
+          <td>${escHtml(c.industry)}</td>
+          <td>${escHtml(c.pledge)}</td>
+          <td>${c.pledge_value}</td>
+          <td>${new Date(c.date).toLocaleDateString()}</td>
+          <td class="action-cell">
+            <button class="btn-edit" data-edit-id="${c.id}" aria-label="Edit ${escHtml(c.name)}">✏️ Edit</button>
+            <button class="btn-delete" data-delete-id="${c.id}" aria-label="Delete ${escHtml(c.name)}">🗑 Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    /* ── Chart (dark theme) ── */
+    function renderChart(companies) {
+      const grouped = companies.reduce((acc, c) => {
+        acc[c.pledge] = (acc[c.pledge] || 0) + Number(c.pledge_value || 0);
+        return acc;
+      }, {});
+      const labels = Object.keys(grouped);
+      const values = Object.values(grouped);
+
+      const chartDefaults = {
+        color: "rgba(255,255,255,0.7)",
+        borderColor: "rgba(255,255,255,0.08)"
+      };
+
+      if (pledgeChart) pledgeChart.destroy();
+
+      pledgeChart = new Chart(chartCanvas, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Total Pledge Units",
+            data: values,
+            backgroundColor: "rgba(0,200,150,0.55)",
+            borderColor: "#00c896",
+            borderWidth: 2,
+            borderRadius: 6,
+            hoverBackgroundColor: "rgba(168,255,62,0.65)"
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: "rgba(255,255,255,0.75)", font: { family: "Poppins" } } },
+            tooltip: {
+              backgroundColor: "#0a2e1f",
+              titleColor: "#00c896",
+              bodyColor: "#ffffff",
+              borderColor: "rgba(0,200,150,0.4)",
+              borderWidth: 1
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "rgba(255,255,255,0.65)", font: { family: "Poppins" } },
+              grid:  { color: "rgba(255,255,255,0.06)" }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: "rgba(255,255,255,0.65)", font: { family: "Poppins" } },
+              grid:  { color: "rgba(255,255,255,0.06)" }
+            }
+          }
+        }
+      });
+    }
+
+    /* ── Refresh dashboard ── */
+    async function refreshDashboard() {
+      try {
+        const companies = await fetchCompanies();
+        renderSummary(companies);
+        renderTable(companies);
+        renderChart(companies);
+      } catch (err) {
+        showToast("⚠ Could not load data: " + err.message, true);
+      }
+    }
+
+    /* ── XSS helper ── */
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /* ══════════════════════════════
+       LOGIN
+    ══════════════════════════════ */
+    loginButton.addEventListener("click", async () => {
+      loginError.textContent = "";
+      helpText.textContent   = "";
+      const user = adminUserInput.value.trim();
+      const pass = adminPassInput.value.trim();
+
+      if (user !== "admin" || pass !== adminPassword) {
+        loginError.textContent = "❌ Invalid credentials. Try again.";
+        adminPassInput.value   = "";
+        updateLoginBtn();
+        return;
+      }
+      loginButton.innerHTML = '<span class="spinner"></span>Logging in…';
+      loginButton.disabled  = true;
+      try {
+        await showDashboard();
+      } catch (err) {
+        loginError.textContent    = err.message;
+        loginButton.textContent   = "Login";
+        loginButton.disabled      = false;
+      }
+    });
+
+    /* Enter key on password field */
+    adminPassInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !loginButton.disabled) loginButton.click();
+    });
+
+    forgotButton.addEventListener("click", () => {
+      helpText.textContent = "💡 Hint: Username is admin, password starts with 'netzero'.";
+    });
+
+    resetButton.addEventListener("click", () => {
+      adminPassword = "netzero123";
+      localStorage.setItem(ADMIN_PASSWORD_KEY, adminPassword);
+      helpText.textContent = "✅ Password reset to default: netzero123";
+    });
+
+    logoutButton.addEventListener("click", () => {
+      localStorage.removeItem('netzero-session');
+      sessionStorage.removeItem('netzero-session');
+      window.location.href = '../home.html';
+    });
+
+    adminUserInput.addEventListener("input", updateLoginBtn);
+    adminPassInput.addEventListener("input", updateLoginBtn);
+
+    /* ══════════════════════════════
+       TABLE ACTIONS (delete / edit)
+    ══════════════════════════════ */
+    tableBody.addEventListener("click", async e => {
+      /* DELETE */
+      const delBtn = e.target.closest("[data-delete-id]");
+      if (delBtn) {
+        const id = delBtn.getAttribute("data-delete-id");
+        if (!confirm(`Delete company #${id}? This cannot be undone.`)) return;
+        try {
+          const res = await fetch(`/api/companies/${id}`, { method: "DELETE" });
+          if (!res.ok) throw new Error((await res.json()).error || "Delete failed");
+          showToast("✅ Company deleted.");
+          await refreshDashboard();
+        } catch (err) {
+          showToast("⚠ " + err.message, true);
+        }
+        return;
+      }
+
+      /* EDIT — open modal */
+      const editBtn = e.target.closest("[data-edit-id]");
+      if (editBtn) {
+        const id  = editBtn.getAttribute("data-edit-id");
+        const row = editBtn.closest("tr");
+        const cells = row.querySelectorAll("td");
+        editIdInput.value       = id;
+        editNameInput.value     = cells[1].textContent;
+        editEmailInput.value    = cells[2].textContent;
+        editIndustryInput.value = cells[3].textContent;
+        editPledgeInput.value   = cells[4].textContent;
+        editValueInput.value    = cells[5].textContent;
+        editError.textContent   = "";
+        editModal.classList.add("open");
+        editNameInput.focus();
+      }
+    });
+
+    /* ── Edit modal: save ── */
+    editSaveBtn.addEventListener("click", async () => {
+      editError.textContent = "";
+      const id           = editIdInput.value;
+      const name         = editNameInput.value.trim();
+      const email        = editEmailInput.value.trim();
+      const industry     = editIndustryInput.value.trim();
+      const pledge       = editPledgeInput.value.trim();
+      const pledge_value = Number(editValueInput.value);
+
+      if (!name || !email || !industry || !pledge || isNaN(pledge_value) || pledge_value < 0) {
+        editError.textContent = "All fields are required and units must be ≥ 0.";
+        return;
+      }
+
+      editSaveBtn.innerHTML = '<span class="spinner"></span>Saving…';
+      editSaveBtn.disabled  = true;
+
+      try {
+        const res = await fetch(`/api/companies/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, industry, pledge, pledge_value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Update failed");
+        editModal.classList.remove("open");
+        showToast("✅ Company updated successfully.");
+        await refreshDashboard();
+      } catch (err) {
+        editError.textContent = err.message;
+      } finally {
+        editSaveBtn.textContent = "Save Changes";
+        editSaveBtn.disabled    = false;
+      }
+    });
+
+    /* Edit modal: cancel / backdrop */
+    editCancelBtn.addEventListener("click", () => editModal.classList.remove("open"));
+    editModal.addEventListener("click", e => {
+      if (e.target === editModal) editModal.classList.remove("open");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") editModal.classList.remove("open");
+    });
+
+    /* ══════════════════════════════
+       SESSION RESTORE
+    ══════════════════════════════ */
+    const isGlobalAuth = localStorage.getItem("netzero-session") || sessionStorage.getItem("netzero-session");
+    if (isGlobalAuth) {
+      showDashboard().catch(() => {
+        window.location.href = '../index.html';
+      });
+    } else {
+      window.location.href = '../index.html';
+    }
+  </script>
+</body>
+</html>

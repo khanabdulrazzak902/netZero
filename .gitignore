@@ -1,0 +1,8 @@
+node_modules/
+Exhibition.zip
+netzero.db
+*.py
+update-*.js
+remove-*.js
+.env
+.DS_Store

@@ -1,0 +1,87 @@
+/* ===== CLIMATE REGULATIONS PAGE ===== */
+.regulations-page .reg-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  padding: 80px 60px;
+}
+
+.regulations-page .compliance-card {
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  background: rgba(255,255,255,0.03);
+  transition: 0.3s;
+}
+
+.regulations-page .compliance-card:hover {
+  transform: translateY(-4px);
+  border: 1px solid rgba(212,175,55,0.3);
+}
+
+.regulations-page .compliance-card.success {
+  border-left: 3px solid #00ff9d;
+}
+
+.regulations-page .compliance-card.warning {
+  border-left: 3px solid #ff4d4d;
+}
+
+/* TIMELINE */
+.regulations-page .timeline {
+  padding: 60px;
+}
+
+.regulations-page .timeline-item {
+  border-left: 2px solid rgba(212,175,55,0.3);
+  padding-left: 20px;
+  margin-bottom: 30px;
+}
+
+/* GRID */
+.regulations-page .grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.regulations-page .country {
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.03);
+}
+
+.regulations-page .active {
+  color: #00ff9d;
+}
+
+.regulations-page .pending {
+  color: #ffcc00;
+}
+
+/* Common overrides for all 3 subpages if imported */
+.regulations-page section h1,
+.frameworks-page section h1,
+.industry-page section h1 {
+  font-size: 60px;
+  line-height: 1.05;
+  max-width: 520px;
+}
+.regulations-page section p,
+.frameworks-page section p,
+.industry-page section p {
+  max-width: 460px;
+  color: rgba(255,255,255,0.7);
+}
+.regulations-page .tag,
+.frameworks-page .tag,
+.industry-page .tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 12px;
+  display: inline-block;
+}

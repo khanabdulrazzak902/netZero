@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetZeroCorp — Sign In</title>
+  <meta name="description" content="Sign in to your Net-Zero Corporate Pathway platform.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --forest: #2F5D50;
+      --forest-dk: #1a3d34;
+      --sage: #A3BFA8;
+      --sky: #A9D6E5;
+      --cream: #F7F9F7;
+      --text: #1C2B26;
+      --muted: #6B8078;
+      --border: rgba(47, 93, 80, 0.15);
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+    }
+
+    /* ── Layout ── */
+    .wrapper {
+      display: grid;
+      grid-template-columns: 58% 42%;
+      min-height: 100vh;
+    }
+
+    /* ── Globe Panel ── */
+    .globe-panel {
+      position: relative;
+      background: radial-gradient(circle at right center, #1a3d34 0%, #081711 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.4rem;
+    }
+
+    #globe-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #globe-canvas:active {
+      cursor: grabbing;
+    }
+
+    .globe-overlay {
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-logo span {
+      color: var(--sage);
+    }
+
+    .globe-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .globe-tagline {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.65rem;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.8rem;
+      max-width: 340px;
+    }
+
+    .globe-tagline em {
+      color: var(--sage);
+      font-style: normal;
+    }
+
+    .globe-stats {
+      display: flex;
+      gap: 1.6rem;
+    }
+
+    .g-stat {}
+
+    .g-stat-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .g-stat-lbl {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* ── Login Panel ── */
+    .login-panel {
+      background: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2.8rem;
+      position: relative;
+    }
+
+    .login-panel::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10%;
+      bottom: 10%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--border), transparent);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .login-welcome {
+      margin-bottom: 2rem;
+    }
+
+    .login-welcome h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .login-welcome p {
+      margin-top: 0.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Form */
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    .field-wrap {
+      position: relative;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font: 0.9rem/1 'Inter', sans-serif;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(47, 93, 80, 0.1);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--muted);
+      padding: 4px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.4rem;
+      font-size: 0.82rem;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .remember input[type=checkbox] {
+      accent-color: var(--forest);
+    }
+
+    .forgot {
+      color: var(--forest);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .forgot:hover {
+      text-decoration: underline;
+    }
+
+    .btn-signin {
+      width: 100%;
+      padding: 0.82rem;
+      background: var(--forest);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font: 600 0.95rem 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-signin:hover {
+      background: var(--forest-dk);
+      box-shadow: 0 6px 20px rgba(47, 93, 80, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-signin:active {
+      transform: translateY(0);
+    }
+
+    .btn-signin .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: none;
+    }
+
+    .btn-signin.loading .spinner {
+      display: block;
+    }
+
+    .btn-signin.loading .btn-text {
+      opacity: 0.7;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.4rem 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* SSO */
+    .sso-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .sso-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.62rem 0.5rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      font: 500 0.8rem 'Inter', sans-serif;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .sso-btn:hover {
+      border-color: var(--sage);
+      box-shadow: 0 2px 8px rgba(47, 93, 80, 0.1);
+    }
+
+    .sso-icon {
+      font-size: 1rem;
+    }
+
+    .err-msg {
+      margin-top: 0.75rem;
+      font-size: 0.82rem;
+      color: #c0392b;
+      min-height: 1.2em;
+      text-align: center;
+    }
+
+    /* Trust */
+    .trust {
+      margin-top: 1.8rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .trust span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 800px) {
+      .wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      .globe-panel {
+        height: 260px;
+        padding: 1.6rem;
+      }
+
+      .globe-tagline {
+        font-size: 1.2rem;
+      }
+
+      .globe-stats {
+        gap: 1.2rem;
+      }
+
+      .login-panel {
+        padding: 2.2rem 1.6rem;
+      }
+
+      .login-panel::before {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <!-- LEFT: Globe -->
+    <div class="globe-panel">
+      <canvas id="globe-canvas"></canvas>
+      <div class="globe-overlay">
+        <div class="brand-logo">NetZero<span>Corp</span></div>
+      </div>
+      <div class="globe-bottom">
+        <p class="globe-tagline">
+          Your path to a <em>net-zero future</em> starts here.
+        </p>
+        <div class="globe-stats">
+          <div class="g-stat">
+            <div class="g-stat-val" id="live-co2">34%</div>
+            <div class="g-stat-lbl">CO₂ Reduction</div>
+          </div>
+          <div class="g-stat">
+            <div class="g-stat-val" id="live-companies">—</div>
+            <div class="g-stat-lbl">Companies Joined</div>
+          </div>
+          <div class="g-stat">
+            <div class="g-stat-val" id="live-trees">—</div>
+            <div class="g-stat-lbl">Trees Pledged</div>
+          </div>
+        </div>
+        <div class="emissions-label"
+          style="margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+          <div
+            style="font-size: 0.75rem; color: rgba(255,255,255,0.55); letter-spacing: 0.04em; text-transform: uppercase;">
+            Global Emissions — Last 7 Days</div>
+          <div id="day-label" style="font-size: 1.05rem; font-weight: 600; color: #fff; margin-top: 3px;">Day 1 / 7
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Login -->
+    <div class="login-panel">
+      <div class="login-card">
+        <div class="login-welcome">
+          <h1>Welcome back to your<br>Net-Zero Journey</h1>
+          <p>Track. Reduce. Transform.</p>
+        </div>
+
+        <form id="login-form" novalidate autocomplete="on">
+          <div class="field">
+            <label for="l-user">Username</label>
+            <input id="l-user" type="text" placeholder="admin" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="l-pass">Password</label>
+            <div class="field-wrap">
+              <input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password" required>
+              <button type="button" class="eye-btn" id="eye-toggle" aria-label="Toggle password">👁</button>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <label class="remember">
+              <input type="checkbox" id="remember-me"> Remember me
+            </label>
+            <a href="#" class="forgot" tabindex="-1">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-signin" id="signin-btn">
+            <span class="spinner"></span>
+            <span class="btn-text">Sign In</span>
+          </button>
+          <p class="err-msg" id="login-err"></p>
+        </form>
+
+        <div class="divider">or continue with</div>
+
+        <div class="sso-grid">
+          <button class="sso-btn" onclick="ssoNotice()"><span class="sso-icon">🇬</span> Google</button>
+          <button class="sso-btn" onclick="ssoNotice()"><span class="sso-icon">🪟</span> Microsoft</button>
+          <button class="sso-btn" onclick="ssoNotice()"><span class="sso-icon">in</span> LinkedIn</button>
+        </div>
+
+        <div class="trust">
+          <span>🔒 Secure &amp; encrypted access</span>
+          <span>🌍 Trusted by climate-conscious organizations</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ── Session guard: if already logged in → go to homepage ── */
+    (function () {
+      const key = 'netzero-session';
+      if (localStorage.getItem(key) || sessionStorage.getItem(key)) {
+        window.location.href = '/home.html';
+      }
+    })();
+
+    /* ── Live stats from API ── */
+    fetch('/api/stats').then(r => r.json()).then(d => {
+      document.getElementById('live-companies').textContent = d.total_companies || '—';
+      document.getElementById('live-trees').textContent =
+        d.total_trees_pledged ? d.total_trees_pledged.toLocaleString() : '—';
+    }).catch(() => { });
+
+    /* ── Login form ── */
+    const ADMIN_PASS_KEY = 'netzero-admin-password';
+    document.getElementById('login-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('signin-btn');
+      const errEl = document.getElementById('login-err');
+      const user = document.getElementById('l-user').value.trim();
+      const pass = document.getElementById('l-pass').value.trim();
+      const remember = document.getElementById('remember-me').checked;
+      errEl.textContent = '';
+
+      if (!user || !pass) { errEl.textContent = 'Please enter your username and password.'; return; }
+
+      btn.classList.add('loading');
+
+      await new Promise(r => setTimeout(r, 800)); // smooth UX delay
+
+      const adminPass = localStorage.getItem(ADMIN_PASS_KEY) || 'netzero123';
+      if (user === 'admin' && pass === adminPass) {
+        const store = remember ? localStorage : sessionStorage;
+        store.setItem('netzero-session', 'true');
+        window.location.href = '/home.html';
+      } else {
+        btn.classList.remove('loading');
+        errEl.textContent = '❌ Invalid credentials. Try admin / netzero123';
+        document.getElementById('l-pass').value = '';
+      }
+    });
+
+    /* ── Eye toggle ── */
+    document.getElementById('eye-toggle').addEventListener('click', function () {
+      const inp = document.getElementById('l-pass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      this.textContent = inp.type === 'password' ? '👁' : '🙈';
+    });
+
+    /* ── Forgot password hint ── */
+    document.querySelector('.forgot').addEventListener('click', function (e) {
+      e.preventDefault();
+      document.getElementById('login-err').style.color = '#2F5D50';
+      document.getElementById('login-err').textContent = '💡 Hint: username is admin, password starts with "netzero"';
+    });
+
+    /* ── SSO notice ── */
+    function ssoNotice() {
+      document.getElementById('login-err').style.color = '#2F5D50';
+      document.getElementById('login-err').textContent = '🔧 SSO integration coming soon.';
+    }
+  </script>
+
+  <!-- Three.js Globe -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    (function () {
+      const canvas = document.getElementById('globe-canvas');
+      const parent = canvas.parentElement;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      const initialCamY = 0.2;
+      camera.position.set(0, initialCamY, 2.8);
+
+      function resize() {
+        const w = parent.clientWidth, h = parent.clientHeight;
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      /* Lights (Soft, no harsh shadows) */
+      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+      const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+      sun.position.set(5, 3, 5);
+      scene.add(sun);
+      scene.add(new THREE.HemisphereLight(0xa9d6e5, 0x2f5d50, 0.3));
+
+      /* Earth */
+      const earthGroup = new THREE.Group();
+      scene.add(earthGroup);
+
+      const geo = new THREE.SphereGeometry(1, 64, 64);
+      const loader = new THREE.TextureLoader();
+
+      const earthMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.8,
+        metalness: 0.0,
+      });
+      const earth = new THREE.Mesh(geo, earthMat);
+      earthGroup.add(earth);
+
+      // Load realistic textures
+      loader.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg', tex => { earthMat.map = tex; earthMat.needsUpdate = true; });
+      loader.load('https://unpkg.com/three-globe/example/img/earth-topology.png', tex => { earthMat.bumpMap = tex; earthMat.bumpScale = 0.015; earthMat.needsUpdate = true; });
+
+      /* Clouds */
+      const cloudGeo = new THREE.SphereGeometry(1.006, 64, 64);
+      const cloudMat = new THREE.MeshStandardMaterial({
+        map: null,
+        transparent: true,
+        opacity: 0.65,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        roughness: 1.0,
+        metalness: 0.0
+      });
+      const clouds = new THREE.Mesh(cloudGeo, cloudMat);
+      earthGroup.add(clouds);
+
+      loader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_clouds_1024.png', tex => { cloudMat.map = tex; cloudMat.needsUpdate = true; });
+
+      /* Atmosphere Glow (Soft blue outer halo) */
+      const atmoGeo = new THREE.SphereGeometry(1.02, 64, 64);
+      const atmoMat = new THREE.MeshBasicMaterial({
+        color: 0x4fa3ff,
+        transparent: true,
+        opacity: 0.15,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const atmosphere = new THREE.Mesh(atmoGeo, atmoMat);
+      earthGroup.add(atmosphere);
+
+      /* Arc lines between cities */
+      function toXYZ(lat, lon, r) {
+        const phi = (90 - lat) * Math.PI / 180;
+        const theta = (lon + 180) * Math.PI / 180;
+        return new THREE.Vector3(
+          -r * Math.sin(phi) * Math.cos(theta),
+          r * Math.cos(phi),
+          r * Math.sin(phi) * Math.sin(theta)
+        );
+      }
+
+      const arcPairs = [
+        [[40.7, -74], [51.5, -0.1]],
+        [[35.7, 139.7], [1.3, 103.8]],
+        [[48.9, 2.3], [-33.9, 151.2]],
+        [[19.1, 72.9], [55.8, 37.6]],
+        [[37.8, -122.4], [28.6, 77.2]],
+        [[-23.5, -46.6], [52.5, 13.4]],
+      ];
+
+      const arcGroup = new THREE.Group();
+      earthGroup.add(arcGroup);
+
+      arcPairs.forEach(([s, e]) => {
+        const sv = toXYZ(s[0], s[1], 1.005);
+        const ev = toXYZ(e[0], e[1], 1.005);
+        const mid = new THREE.Vector3().addVectors(sv, ev).normalize().multiplyScalar(1.25);
+        const curve = new THREE.CatmullRomCurve3([sv, mid, ev]);
+        const pts = curve.getPoints(50);
+        const lg = new THREE.BufferGeometry().setFromPoints(pts);
+        // Ultra faint data arcs
+        const lm = new THREE.LineBasicMaterial({ color: 0xa9d6e5, transparent: true, opacity: 0.06 });
+        arcGroup.add(new THREE.Line(lg, lm));
+
+        /* Slow moving particles on data arcs */
+        const dotGeo = new THREE.SphereGeometry(0.007, 8, 8);
+        const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 });
+        const dot = new THREE.Mesh(dotGeo, dotMat);
+        dot.userData.curve = curve;
+        dot.userData.t = Math.random();
+        dot.userData.speed = 0.0006 + Math.random() * 0.0004;
+        arcGroup.add(dot);
+      });
+
+      /* Particles (Subtle) */
+      const pCount = 300;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const phi = Math.acos(2 * Math.random() - 1);
+        const theta = Math.random() * Math.PI * 2;
+        const r = 1.08 + Math.random() * 0.15;
+        pPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        pPos[i * 3 + 1] = r * Math.cos(phi);
+        pPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xa9d6e5, size: 0.005, transparent: true, opacity: 0.4 });
+      const particles = new THREE.Points(pGeo, pMat);
+      earthGroup.add(particles);
+
+      /* 7-Day Historical Emissions Heatmap (Surface Clustered) */
+      const clusters = [
+        { baseLat: 28.6, baseLon: 77.2, id: 'india' },
+        { baseLat: 39.9, baseLon: 116.4, id: 'china_n' },
+        { baseLat: 22.5, baseLon: 114.0, id: 'china_s' },
+        { baseLat: 40.7, baseLon: -74.0, id: 'usa_e' },
+        { baseLat: 34.0, baseLon: -118.2, id: 'usa_w' },
+        { baseLat: 51.5, baseLon: -0.1, id: 'europe_w' },
+        { baseLat: 48.1, baseLon: 11.5, id: 'europe_c' },
+        { baseLat: 25.2, baseLon: 55.3, id: 'mid_east' },
+        { baseLat: -23.5, baseLon: -46.6, id: 'brazil' },
+        { baseLat: 35.6, baseLon: 139.6, id: 'japan' }
+      ];
+
+      const baseLocations = [];
+      clusters.forEach(c => {
+        // Center point
+        baseLocations.push({ lat: c.baseLat, lon: c.baseLon, id: c.id });
+        // Clustered points for city-like glow spread
+        for (let i = 0; i < 4; i++) {
+          baseLocations.push({
+            lat: c.baseLat + (Math.random() - 0.5) * 5,
+            lon: c.baseLon + (Math.random() - 0.5) * 5,
+            id: c.id
+          });
+        }
+      });
+
+      const emissionsData = [];
+      for (let d = 1; d <= 7; d++) {
+        baseLocations.forEach(loc => {
+          let intensity;
+          if (d === 1) {
+            intensity = 0.3 + Math.random() * 0.4;
+          } else {
+            const prev = emissionsData.find(x => x.day === d - 1 && x.id === loc.id).intensity;
+            intensity = Math.max(0.1, Math.min(0.95, prev + (Math.random() - 0.5) * 0.35));
+          }
+          emissionsData.push({ ...loc, day: d, intensity });
+        });
+      }
+
+      // Create Glow Sprite Texture
+      const canvasGlow = document.createElement('canvas');
+      canvasGlow.width = 64; canvasGlow.height = 64;
+      const ctx = canvasGlow.getContext('2d');
+      const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gradient.addColorStop(0, 'rgba(255,255,255,1)');
+      gradient.addColorStop(0.2, 'rgba(255,255,255,0.8)');
+      gradient.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+      const glowTex = new THREE.CanvasTexture(canvasGlow);
+
+      const emissionMeshes = [];
+      baseLocations.forEach(loc => {
+        const mat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, opacity: 0 });
+        const sprite = new THREE.Sprite(mat);
+        // Hug the surface exactly to look embedded
+        sprite.position.copy(toXYZ(loc.lat, loc.lon, 1.002));
+        earthGroup.add(sprite);
+
+        emissionMeshes.push({
+          id: loc.id,
+          sprite: sprite,
+          currentIntensity: 0,
+          targetIntensity: emissionsData.find(x => x.day === 1 && x.id === loc.id).intensity,
+          pulseOffset: Math.random() * Math.PI * 2
+        });
+      });
+
+      // Cycle Days logic
+      let currentDay = 1;
+      setInterval(() => {
+        currentDay++;
+        if (currentDay > 7) currentDay = 1;
+        document.getElementById('day-label').textContent = `Day ${currentDay} / 7`;
+
+        emissionMeshes.forEach(em => {
+          const point = emissionsData.find(x => x.day === currentDay && x.id === em.id);
+          if (point) em.targetIntensity = point.intensity;
+        });
+      }, 2500);
+
+      function getEmissionColor(val) {
+        const c1 = new THREE.Color('#43a047'); // Low: Transparent green
+        const c2 = new THREE.Color('#fbc02d'); // Mid: Soft yellow
+        const c3 = new THREE.Color('#f57c00'); // High: Warm orange (NO RED)
+        let c = new THREE.Color();
+        if (val < 0.5) c.lerpColors(c1, c2, val * 2);
+        else c.lerpColors(c2, c3, (val - 0.5) * 2);
+        return c;
+      }
+
+      /* OrbitControls Integration */
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.enablePan = false;
+      controls.enableZoom = false; // Disable default zoom for custom cinematic zoom
+      controls.rotateSpeed = 0.6;
+
+      // Custom Smooth Cinematic Zoom
+      let targetDistance = camera.position.length();
+      let currentDistance = targetDistance;
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault(); // Prevent native scroll
+        // Normalize scroll input to prevent trackpad spikes
+        const delta = Math.sign(e.deltaY);
+        targetDistance += delta * 0.4;
+
+        // Clamp zoom range
+        targetDistance = Math.max(2.5, Math.min(6.0, targetDistance));
+      }, { passive: false });
+
+      // Interaction State for Auto-Rotation
+      let interacting = false;
+      let idleTime = 0;
+      let currentSpeed = 1.0;
+
+      controls.addEventListener('start', () => { interacting = true; });
+      controls.addEventListener('end', () => { interacting = false; idleTime = 0; });
+
+      // Mouse Tracking for Hover Rotation (Raycast based)
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      let targetRotationX = 0;
+      let targetRotationY = 0;
+      let isHoveringEarth = false;
+
+      document.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+
+        // If outside the canvas, immediately set hover false
+        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+          isHoveringEarth = false;
+          return;
+        }
+
+        // Normalize mouse relative to Earth's center (canvas center)
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        // Raycast to detect if cursor is directly on the Earth
+        raycaster.setFromCamera(mouse, camera);
+        const intersects = raycaster.intersectObject(earth);
+
+        isHoveringEarth = intersects.length > 0;
+      });
+
+      document.addEventListener('mouseleave', () => {
+        isHoveringEarth = false;
+      });
+
+      /* Animate */
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const delta = clock.getDelta();
+
+        // Smoothly halt/resume auto-rotation (resume after 2 seconds)
+        if (interacting) {
+          currentSpeed += (0.0 - currentSpeed) * 0.15;
+        } else {
+          idleTime += delta;
+          if (idleTime > 2.0) {
+            currentSpeed += (1.0 - currentSpeed) * 0.015;
+          }
+        }
+
+        // Custom Smooth Cinematic Zoom Interpolation
+        currentDistance += (targetDistance - currentDistance) * 0.08;
+        camera.position.setLength(currentDistance);
+
+        // Hover Follow Interpolation (ONLY when hovering Earth)
+        if (isHoveringEarth && !interacting) {
+          targetRotationX = mouse.y * 0.15; // Less sensitive vertical
+          targetRotationY = mouse.x * 0.35; // Horizontal response
+          // Clamp vertical tilt
+          targetRotationX = Math.max(-0.25, Math.min(0.25, targetRotationX));
+        } else {
+          targetRotationX = 0;
+          targetRotationY = 0;
+        }
+
+        // Apply LERP to earthGroup for subtle tilt
+        earthGroup.rotation.x += (targetRotationX - earthGroup.rotation.x) * 0.05;
+        earthGroup.rotation.y += (targetRotationY - earthGroup.rotation.y) * 0.05;
+
+        // Rotate Earth layers (very slow base speed)
+        const baseSpeed = 0.001;
+        earth.rotation.y += baseSpeed * currentSpeed;
+        clouds.rotation.y += (baseSpeed * 1.2) * currentSpeed;
+        arcGroup.rotation.y += baseSpeed * currentSpeed;
+        particles.rotation.y += (baseSpeed * 0.8) * currentSpeed;
+
+        // Move dots along arcs
+        arcGroup.children.forEach(child => {
+          if (child.userData.curve) {
+            // Dots keep moving regardless of earth rotation
+            child.userData.t = (child.userData.t + child.userData.speed) % 1;
+            const pos = child.userData.curve.getPoint(child.userData.t);
+            child.position.copy(pos);
+          }
+        });
+
+        // Update Emissions Heatmap (Surface Clustered)
+        emissionMeshes.forEach(em => {
+          // Smooth interpolation to target
+          em.currentIntensity += (em.targetIntensity - em.currentIntensity) * 0.05;
+
+          // Live soft pulse effect (3-4 second loop)
+          const pulseSpeed = 1.8;
+          const pulse = Math.sin(clock.getElapsedTime() * pulseSpeed + em.pulseOffset) * 0.05;
+          const activeVal = Math.max(0, Math.min(1, em.currentIntensity + pulse));
+
+          // Visual Updates
+          em.sprite.material.color = getEmissionColor(activeVal);
+
+          // Scale pulsing (1.0 -> 1.05)
+          const scaleMultiplier = 1.0 + (pulse > 0 ? pulse * 1.0 : 0);
+          const baseScale = 0.035 + (activeVal * 0.035); // base size
+          const finalScale = baseScale * scaleMultiplier;
+          em.sprite.scale.set(finalScale, finalScale, 1);
+
+          // Opacity boundaries (0.15 to 0.35 max)
+          em.sprite.material.opacity = Math.max(0.15, Math.min(0.35, activeVal * 0.5));
+        });
+
+        controls.update(); // required for damping
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+</body>
+
+</html>

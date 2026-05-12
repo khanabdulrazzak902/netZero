@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Experience | NetZeroCorp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body.platform-exp {
+      background-color: #050505;
+      color: #fff;
+      overflow-x: hidden;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* WebGL Canvas Background */
+    #globe-canvas {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      transition: transform 0.1s ease-out;
+    }
+
+    .exp-content {
+      position: relative;
+      z-index: 10;
+      padding-top: 180px;
+    }
+
+    .exp-hero {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      padding: 0 8%;
+    }
+
+    .exp-hero .left {
+      max-width: 600px;
+    }
+
+    .exp-hero h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 64px;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #fff 0%, #d4af37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .exp-hero p {
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.6;
+    }
+
+    /* Scroll Panels */
+    .panels-container {
+      padding: 100px 8% 200px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .exp-panel {
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      border-radius: 24px;
+      padding: 50px;
+      margin-bottom: 120px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .exp-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .exp-panel h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #d4af37;
+      font-size: 32px;
+      margin-bottom: 10px;
+      margin-top: 0;
+    }
+
+    .exp-panel .desc {
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 40px;
+    }
+
+    /* Interactive Calculator UI */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 16px;
+      margin-bottom: 20px;
+      outline: none;
+      transition: 0.3s;
+      box-sizing: border-box;
+    }
+
+    .input-group input:focus {
+      border-color: #d4af37;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+    }
+
+    .chart-container {
+      display: flex;
+      align-items: flex-end;
+      height: 200px;
+      gap: 20px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 16px;
+      position: relative;
+    }
+
+    .chart-bar {
+      flex: 1;
+      background: #d4af37;
+      border-radius: 6px 6px 0 0;
+      transition: height 0.5s ease;
+      min-height: 5px;
+      position: relative;
+    }
+
+    .chart-bar span {
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* AI Decision Engine UI */
+    .ai-chat {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 24px;
+      border-radius: 16px;
+      height: 300px;
+      overflow-y: auto;
+    }
+
+    .ai-msg {
+      padding: 16px;
+      border-radius: 12px;
+      max-width: 80%;
+      line-height: 1.5;
+    }
+
+    .ai-bot {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      align-self: flex-start;
+      color: #e0e0e0;
+    }
+
+    .ai-user {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      align-self: flex-end;
+      color: #fff;
+    }
+
+    .ai-input-wrap {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .ai-input-wrap input {
+      flex: 1;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      outline: none;
+    }
+
+    .ai-input-wrap button {
+      padding: 0 24px;
+      border-radius: 12px;
+      background: #d4af37;
+      color: #000;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ESG Simulation UI */
+    .esg-upload {
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 60px 20px;
+      text-align: center;
+      transition: 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .esg-upload:hover {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.02);
+    }
+
+    .esg-upload h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .esg-upload p {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .upload-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
+      background: #d4af37;
+      width: 0%;
+      transition: width 0.2s linear;
+    }
+
+    .upload-result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(0, 255, 157, 0.1);
+      color: #00ff9d;
+      border: 1px solid rgba(0, 255, 157, 0.3);
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="platform-exp">
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">NetZeroCorp</div>
+    <div class="nav-controls">
+      
+    </div>
+  </header>
+
+  <!-- WebGL Background -->
+  <canvas id="globe-canvas"></canvas>
+
+  <div class="exp-content">
+    
+    <section class="exp-hero">
+      <div class="left">
+        <h1>Experience Your Carbon Intelligence System</h1>
+        <p>Interact with real-time emissions, AI insights, and global impact visualization.</p>
+      </div>
+    </section>
+
+    <div class="panels-container">
+
+      <!-- Panel 1: Live Calculator -->
+      <div class="exp-panel">
+        <h2>Live Emission Calculator</h2>
+        <p class="desc">Dynamically calculate operational footprints and visualize the data in real-time.</p>
+        
+        <div class="calc-grid">
+          <div>
+            <div class="input-group">
+              <label>Electricity Usage (kWh)</label>
+              <input type="number" id="calc-elec" value="5000" />
+            </div>
+            <div class="input-group">
+              <label>Travel Distance (km)</label>
+              <input type="number" id="calc-travel" value="1200" />
+            </div>
+            <div class="input-group">
+              <label>Waste Generated (kg)</label>
+              <input type="number" id="calc-waste" value="800" />
+            </div>
+            <div style="font-size: 24px; font-weight: 600; color: #d4af37; margin-top: 30px;">
+              Total: <span id="calc-total">4.06</span> tCO₂e
+            </div>
+          </div>
+          <div class="chart-container">
+            <div class="chart-bar" id="bar-elec" style="height: 60%;"><span>Electricity</span></div>
+            <div class="chart-bar" id="bar-travel" style="height: 30%; background: #a68725;"><span>Travel</span></div>
+            <div class="chart-bar" id="bar-waste" style="height: 10%; background: #735d18;"><span>Waste</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: AI Engine -->
+      <div class="exp-panel">
+        <h2>AI Decision Engine</h2>
+        <p class="desc">Simulate reduction pathways and receive instant, actionable intelligence.</p>
+        
+        <div class="ai-chat" id="ai-chat">
+          <div class="ai-msg ai-bot">
+            <strong>NetZero AI:</strong> I've analyzed your latest footprint. Your scope 2 emissions are 15% above industry average. How would you like to address this?
+          </div>
+        </div>
+        <div class="ai-input-wrap">
+          <input type="text" id="ai-input" placeholder="Type: 'Simulate solar transition'..." />
+          <button id="ai-btn">Send</button>
+        </div>
+      </div>
+
+      <!-- Panel 3: ESG Simulation -->
+      <div class="exp-panel">
+        <h2>ESG Compliance Simulator</h2>
+        <p class="desc">Automated gap analysis against CSRD, SEC, and ISSB frameworks.</p>
+        
+        <div class="esg-upload" id="esg-upload-zone">
+          <h3>Drop your ESG PDF report here</h3>
+          <p>Or click to browse files</p>
+          <div class="upload-progress" id="esg-progress"></div>
+        </div>
+        
+        <div class="upload-result" id="esg-result">
+          <strong>Analysis Complete:</strong> 94% CSRD Compliance Achieved. 2 Data Gaps Identified in Scope 3 Category 4.
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="navbar.js"></script>
+  
+  <script type="module">
+    import * as THREE from "https://cdn.skypack.dev/three";
+
+    // --- WebGL Globe Setup ---
+    const canvas = document.getElementById('globe-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Globe
+    const geometry = new THREE.SphereGeometry(2, 64, 64);
+    
+    // Core material
+    const material = new THREE.MeshPhongMaterial({
+      color: 0x050505,
+      emissive: 0x111111,
+      specular: 0x222222,
+      shininess: 10,
+      transparent: true,
+      opacity: 0.9,
+    });
+    
+    const globe = new THREE.Mesh(geometry, material);
+    scene.add(globe);
+
+    // Wireframe Glow Overlay
+    const wireGeo = new THREE.SphereGeometry(2.01, 32, 32);
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: 0xd4af37,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.15
+    });
+    const wireGlobe = new THREE.Mesh(wireGeo, wireMat);
+    scene.add(wireGlobe);
+
+    // Particles
+    const particleGeo = new THREE.BufferGeometry();
+    const particleCount = 1500;
+    const posArray = new Float32Array(particleCount * 3);
+    for(let i = 0; i < particleCount * 3; i++){
+      posArray[i] = (Math.random() - 0.5) * 6;
+    }
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particleMat = new THREE.PointsMaterial({
+      size: 0.015,
+      color: 0xd4af37,
+      transparent: true,
+      opacity: 0.6,
+      blending: THREE.AdditiveBlending
+    });
+    const particlesMesh = new THREE.Points(particleGeo, particleMat);
+    scene.add(particlesMesh);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+    scene.add(ambientLight);
+    const pointLight = new THREE.PointLight(0xd4af37, 2);
+    pointLight.position.set(5, 3, 5);
+    scene.add(pointLight);
+
+    camera.position.z = 6;
+    camera.position.x = 2; // Offset right
+
+    // Resize Handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- Scroll & Mouse Interaction ---
+    let scrollY = window.scrollY;
+    let targetRotationX = 0;
+    let targetRotationY = 0;
+    let mouseX = 0;
+    let mouseY = 0;
+
+    window.addEventListener('scroll', () => {
+      scrollY = window.scrollY;
+      
+      // Reveal Panels
+      document.querySelectorAll('.exp-panel').forEach(panel => {
+        const rect = panel.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.85) {
+          panel.classList.add('visible');
+        }
+      });
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth) - 0.5;
+      mouseY = (e.clientY / window.innerHeight) - 0.5;
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+
+      // Scroll affects zoom and rotation
+      const scrollFactor = scrollY * 0.001;
+      camera.position.z = 6 - scrollFactor; // Zoom in
+      
+      // Base rotation + mouse rotation
+      targetRotationY = elapsedTime * 0.1 + mouseX * 0.5;
+      targetRotationX = mouseY * 0.5;
+
+      globe.rotation.y += 0.005;
+      wireGlobe.rotation.y += 0.005;
+      
+      globe.rotation.x += (targetRotationX - globe.rotation.x) * 0.05;
+      globe.rotation.y += (targetRotationY - globe.rotation.y) * 0.05;
+      wireGlobe.rotation.x = globe.rotation.x;
+      wireGlobe.rotation.y = globe.rotation.y;
+
+      // Particle animation
+      particlesMesh.rotation.y = -elapsedTime * 0.05;
+      if (scrollFactor > 0.5) {
+        particleMat.opacity = Math.max(0, 0.6 - (scrollFactor - 0.5));
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Trigger initial scroll reveal
+    window.dispatchEvent(new Event('scroll'));
+
+    // --- Panel 1 Logic ---
+    const eIn = document.getElementById('calc-elec');
+    const tIn = document.getElementById('calc-travel');
+    const wIn = document.getElementById('calc-waste');
+    const bE = document.getElementById('bar-elec');
+    const bT = document.getElementById('bar-travel');
+    const bW = document.getElementById('bar-waste');
+    const cTotal = document.getElementById('calc-total');
+
+    function updateChart() {
+      const e = (parseFloat(eIn.value) || 0) * 0.0007; // tCO2
+      const t = (parseFloat(tIn.value) || 0) * 0.0002;
+      const w = (parseFloat(wIn.value) || 0) * 0.0004;
+      const total = e + t + w;
+      
+      cTotal.innerText = total.toFixed(2);
+      
+      if(total > 0) {
+        bE.style.height = (e / total * 100) + '%';
+        bT.style.height = (t / total * 100) + '%';
+        bW.style.height = (w / total * 100) + '%';
+      }
+    }
+    [eIn, tIn, wIn].forEach(el => el.addEventListener('input', updateChart));
+    updateChart();
+
+    // --- Panel 2 Logic ---
+    const aiInput = document.getElementById('ai-input');
+    const aiBtn = document.getElementById('ai-btn');
+    const aiChat = document.getElementById('ai-chat');
+
+    function sendAi() {
+      const txt = aiInput.value.trim();
+      if(!txt) return;
+
+      const userMsg = document.createElement('div');
+      userMsg.className = 'ai-msg ai-user';
+      userMsg.innerHTML = `<strong>You:</strong> ${txt}`;
+      aiChat.appendChild(userMsg);
+      aiInput.value = '';
+      aiChat.scrollTop = aiChat.scrollHeight;
+
+      setTimeout(() => {
+        const botMsg = document.createElement('div');
+        botMsg.className = 'ai-msg ai-bot';
+        botMsg.innerHTML = `<strong>NetZero AI:</strong> Analyzing scenario... Transitioning to 100% solar will reduce Scope 2 emissions by 92% and lower operational costs by 14% over 5 years. ROI is estimated at 3.2 years.`;
+        aiChat.appendChild(botMsg);
+        aiChat.scrollTop = aiChat.scrollHeight;
+      }, 1000);
+    }
+    aiBtn.addEventListener('click', sendAi);
+    aiInput.addEventListener('keypress', (e) => e.key === 'Enter' && sendAi());
+
+    // --- Panel 3 Logic ---
+    const esgZone = document.getElementById('esg-upload-zone');
+    const esgProg = document.getElementById('esg-progress');
+    const esgRes = document.getElementById('esg-result');
+
+    esgZone.addEventListener('click', () => {
+      esgZone.querySelector('h3').innerText = "Analyzing Report...";
+      esgProg.style.width = '0%';
+      esgRes.style.display = 'none';
+
+      let w = 0;
+      const int = setInterval(() => {
+        w += 5;
+        esgProg.style.width = w + '%';
+        if(w >= 100) {
+          clearInterval(int);
+          esgZone.querySelector('h3').innerText = "Upload Complete";
+          setTimeout(() => {
+            esgRes.style.display = 'block';
+          }, 300);
+        }
+      }, 50);
+    });
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Climate Regulations | NetZeroCorp</title>
+  <meta name="description" content="Stay compliant with global climate policies. Monitor regulations, automate reporting, and ensure compliance across jurisdictions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="regulations.css">
+</head>
+
+<body class="regulations-page">
+  <header class="site-header">
+    <nav class="navbar container">
+      <a href="home.html" class="logo">NetZero<span>Corp</span></a>
+      
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. HERO -->
+    <section class="reg-hero">
+
+      <div class="left">
+        <span class="tag">CLIMATE REGULATIONS</span>
+
+        <h1>
+          Stay compliant with
+          <span class="gold">global climate policies</span>
+        </h1>
+
+        <p>
+          Monitor regulations, automate reporting, and ensure compliance
+          across multiple jurisdictions in real time.
+        </p>
+
+        <button class="btn-gold">View Regulations</button>
+      </div>
+
+      <div class="right">
+
+        <div class="compliance-card success">
+          <h4>EU Taxonomy</h4>
+          <p>Aligned — Last audit: Apr 2026</p>
+        </div>
+
+        <div class="compliance-card success">
+          <h4>SEC Climate Rules</h4>
+          <p>Auto-filed Q1 2026</p>
+        </div>
+
+        <div class="compliance-card warning">
+          <h4>India BRSR</h4>
+          <p>Pending — Due Jun 30, 2026</p>
+        </div>
+
+        <div class="compliance-card success">
+          <h4>UK SECR</h4>
+          <p>Verified Mar 2026</p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- 2. REGULATION TRACKER -->
+    <section class="timeline">
+
+      <h2>Regulation Tracker</h2>
+
+      <div class="timeline-item">
+        <span>Q1 2026</span>
+        <h3>EU CSRD Enforcement</h3>
+        <p>Mandatory reporting for EU companies</p>
+      </div>
+
+      <div class="timeline-item">
+        <span>Q2 2026</span>
+        <h3>SEC Climate Disclosure</h3>
+        <p>Scope 1 & 2 emissions required</p>
+      </div>
+
+      <div class="timeline-item">
+        <span>Q3 2026</span>
+        <h3>India BRSR Core</h3>
+        <p>Top 1000 companies must comply</p>
+      </div>
+
+    </section>
+
+    <!-- 3. JURISDICTION COVERAGE -->
+    <section class="coverage">
+
+      <h2>Jurisdiction Coverage</h2>
+
+      <div class="grid">
+
+        <div class="country">
+          <h3>European Union</h3>
+          <p>CSRD, CBAM, ETS</p>
+          <span class="active">Fully Supported</span>
+        </div>
+
+        <div class="country">
+          <h3>United States</h3>
+          <p>SEC Rules, EPA</p>
+          <span class="active">Fully Supported</span>
+        </div>
+
+        <div class="country">
+          <h3>United Kingdom</h3>
+          <p>SECR, UK ETS</p>
+          <span class="active">Fully Supported</span>
+        </div>
+
+        <div class="country">
+          <h3>India</h3>
+          <p>BRSR, Carbon Market</p>
+          <span class="pending">In Progress</span>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- 4. CTA -->
+    <section class="premium-section final-cta text-center">
+      <div class="container fade-up">
+        <h2 class="premium-heading">Never miss a <span class="accent-highlight">deadline</span></h2>
+        <p class="premium-subtext mx-auto">Automate your compliance workflow and stay ahead of every regulatory change.</p>
+        <button class="btn-gold" style="margin-top: 30px;" onclick="window.location.href='register.html?pledge=regulations'">Start Monitoring</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container text-center">
+      <p>&copy; 2026 NetZeroCorp Climate Regulations. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="navbar.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Fade-up observer
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('show');
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => fadeObserver.observe(el));
+
+    // Stagger timeline items
+    document.querySelectorAll('.timeline-item').forEach((item, i) => {
+      item.style.transitionDelay = `${i * 0.15}s`;
+    });
+
+    // Pulse the warning card
+    const warningCards = document.querySelectorAll('.reg-card.warning');
+    setInterval(() => {
+      warningCards.forEach(card => {
+        card.classList.toggle('pulse');
+      });
+    }, 2000);
+  </script>
+</body>
+
+</html>
